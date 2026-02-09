@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h1>출결 체크</h1>
+
+<!-- 출석 입력 -->
+<form th:action="@{/attendance}"
+      th:object="${form}"
+      method="post">
+
+    <input type="text"
+           th:field="*{name}"
+           placeholder="이름 입력"/>
+
+    <button type="submit">출석</button>
+
+    <!-- Validation 에러 -->
+    <div class="error"
+         th:if="${#fields.hasErrors('name')}"
+         th:errors="*{name}">
+    </div>
+
+    <!-- 중복 출석 에러 -->
+    <div class="error"
+         th:if="${#fields.hasGlobalErrors()}"
+         th:each="err : ${#fields.globalErrors()}"
+         th:text="${err}">
+    </div>
+</form>
+
+<hr/>
+<!-- 오늘 출석자 목록 -->
+<div class="list">
+    <h3>오늘 출석자</h3>
+    <div th:if="${#lists.isEmpty(list)}">
+        아직 출석한 사람이 없습니다.
+    </div>
+
+    <div th:each="att : ${list}" class="item">
+        <strong th:text="${att.name}">이름</strong>
+        <span class="time"
+              th:text="${#temporals.format(att.createdAt, 'HH:mm:ss')}">
+            시간
+        </span>
+        <form th:action="@{|/attendance/${att.id}/delete|}" method="post"
+              style="margin-top:4px;">
+            <input type="password"
+                   name="secret"
+                   placeholder="관리자 비밀"
+                   style="width:120px;"/>
+            <button type="submit">삭제</button>
+        </form>
+
+    </div>
+    <div class="error"
+         th:if="${adminError}"
+         th:text="${adminError}">
+    </div>
+</div>
+
+
+</body>
+</html>
